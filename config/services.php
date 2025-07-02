@@ -35,4 +35,7 @@ return [
         ],
     ],
 
+    'esp32' => [
+        'host' => env('ESP32_HOST'),
+    ],
 ];

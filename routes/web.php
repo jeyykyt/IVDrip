@@ -2,6 +2,9 @@
 
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Http\Request;
+
 
 Route::get('/', function () {
     return view('login');
@@ -29,3 +32,25 @@ Route::get('/table', function () {
 Route::get('/profile2', function () {
     return view('profile');
 });
+
+
+// GET  /api/esp32/readings
+Route::get('/api/esp32/readings', function() {
+    return Http::get('http://' . config('services.esp32.host') . '/readings')
+        ->json();
+})->name('esp32.readings');
+
+// POST /api/esp32/drip-rate
+Route::post('/api/esp32/drip-rate', function(Request $req) {
+    $res = Http::withBody($req->getContent(), 'application/json')
+        ->post('http://' . config('services.esp32.host') . '/config/dripRate');
+    return response($res->body(), $res->status())
+        ->header('Content-Type','application/json');
+})->name('esp32.drip-rate');
+
+// POST /api/esp32/toggle-blockage
+Route::post('/api/esp32/toggle-blockage', function() {
+    $res = Http::post('http://' . config('services.esp32.host') . '/config/toggleBlockage');
+    return response($res->body(), $res->status())
+        ->header('Content-Type','application/json');
+})->name('esp32.toggle-blockage');

@@ -11,7 +11,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        //
+        // This disables CSRF protection for your control routes
+        $middleware->validateCsrfTokens(except: [
+            'api/esp32/drip-rate',
+            'api/esp32/toggle-blockage',
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //
