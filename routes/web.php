@@ -25,9 +25,30 @@ require __DIR__.'/auth.php';
 Route::get('/dash', function () {
     return view('dash');
 });
-Route::get('/table', function () {
-    return view('table');
-})->name('table');
+Route::get('/prototype', function () {
+    return view('prototype');
+})->name('prototype');
+
+Route::get('/bed1', function () {
+    return view('bed1');
+})->name('bed1');
+
+Route::get('/bed2', function () {
+    return view('bed2');
+})->name('bed2');
+
+Route::get('/bed3', function () {
+    return view('bed3');
+})->name('bed3');
+
+Route::get('/bed4', function () {
+    return view('bed4');
+})->name('bed4');
+
+Route::get('/bed5', function () {
+    return view('bed5');
+})->name('bed5');
+
 
 Route::get('/profile2', function () {
     return view('profile');
@@ -54,3 +75,16 @@ Route::post('/api/esp32/toggle-blockage', function() {
     return response($res->body(), $res->status())
         ->header('Content-Type','application/json');
 })->name('esp32.toggle-blockage');
+
+
+// GET  /api/esp32/notifications
+Route::get('/api/esp32/notifications', function() {
+    $data = Http::get('http://' . config('services.esp32.host') . '/readings')
+        ->json();
+
+    return [
+        'warn' => $data['warn'] ?? false,
+        'crit' => $data['crit'] ?? false,
+        'dead' => $data['dead'] ?? false,
+    ];
+})->name('esp32.notifications');
