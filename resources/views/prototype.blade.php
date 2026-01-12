@@ -1,10 +1,9 @@
 <!DOCTYPE html>
 <html data-bs-theme="light" lang="en">
-
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no"/>
-    <title>IV Dashboard – Bed 1</title>
+    <title>IV Dashboard – Prototype</title>
 
     <link rel="stylesheet" href="{{ asset('bootstrap/css/bootstrap.min.css') }}"/>
     <link rel="stylesheet"
@@ -32,17 +31,30 @@
         .config-title { font-weight: bold; margin-bottom: .25rem;}
         .config-description { font-size: .875rem; color: #6c757d;}
         .config-controls    { display: flex; align-items: center;}
-
-        /* Notifications styling */
         #notifications .list-group-item { cursor: default; }
+
+        /* Notifications scrollable (no Show more / Show less) */
+        #notifications {
+            max-height: 260px;
+            overflow-y: auto;
+        }
     </style>
 
+    <!-- PROTOTYPE TOP SCRIPT -->
     <script>
+        // Prototype uses bed-0 in the global monitor / SMS
+        const BED_ID = 0;
+
+        // === Direct-to-device ESP32 endpoints (LAN) for prototype ===
+        window.ESP32_BASE = "http://prototype.local";
+        const ESP32_BASE = window.ESP32_BASE;
+
         window.ESP32_API = {
-            readings:       '/api/esp32/readings',
-            dripRate:       '/api/esp32/drip-rate',
-            toggleBlockage: '/api/esp32/toggle-blockage'
+            readings:       `${ESP32_BASE}/readings`,
+            dripRate:       `${ESP32_BASE}/config/dripRate`,
+            toggleBlockage: `${ESP32_BASE}/config/toggleBlockage`
         };
+        // Laravel IV Alert endpoint is handled globally in the footer monitor
     </script>
 </head>
 
@@ -57,58 +69,69 @@
                 <!-- Heading & Cards -->
                 <div class="d-sm-flex justify-content-between align-items-center mb-4">
                     <h3 class="text-dark mb-0">PROTOTYPE</h3>
-                    <h3 class="text-dark mb-0" style="font-size:18px;font-style:italic;">CURRENT READINGS</h3>
+                    <h3 class="text-dark mb-0" style="font-size:18px;font-style:italic;">CURRENT READINGS</h3>
                 </div>
-                <h4 style="font-size:18px">Patient's name</h4>
+                <h4 style="font-size:18px">Patient's name</h4>
                 <div class="row">
-                    <!-- Fluid Level -->
+                    <!-- Fluid Level (static for prototype for now) -->
                     <div class="col-md-6 col-xl-3 mb-4">
                         <div class="card shadow border-left-primary py-2">
                             <div class="card-body">
-                                <div class="text-uppercase text-info fw-bold text-xs mb-1">Fluid Level</div>
+                                <div class="text-uppercase text-info fw-bold text-xs mb-1">Fluid Level</div>
                                 <div class="row g-0 align-items-center">
                                     <div class="col-auto">
-                                        <div class="text-dark fw-bold h5 mb-0 me-3"><span>250</span></div>
+                                        <div class="text-dark fw-bold h5 mb-0 me-3">
+                                            <span>-</span>
+                                        </div>
                                     </div>
                                     <div class="col"><span>mL</span></div>
                                 </div>
                             </div>
                         </div>
                     </div>
+
                     <!-- Flow Rate -->
                     <div class="col-md-6 col-xl-3 mb-4">
                         <div class="card shadow border-left-success py-2">
                             <div class="card-body">
-                                <div class="text-uppercase text-info fw-bold text-xs mb-1">Flow rate</div>
+                                <div class="text-uppercase text-info fw-bold text-xs mb-1">Flow rate</div>
                                 <div class="row g-0 align-items-center">
                                     <div class="col-auto">
-                                        <div class="text-dark fw-bold h5 mb-0 me-3"><span id="reading-flow">0.0</span></div>
+                                        <div class="text-dark fw-bold h5 mb-0 me-3">
+                                            <span id="reading-flow">0.0</span>
+                                        </div>
                                     </div>
                                     <div class="col"><span>mL/hr</span></div>
                                 </div>
                             </div>
                         </div>
                     </div>
+
                     <!-- Drip Rate -->
                     <div class="col-md-6 col-xl-3 mb-4">
                         <div class="card shadow border-left-info py-2">
                             <div class="card-body">
-                                <div class="text-uppercase text-info fw-bold text-xs mb-1">Drip rate</div>
+                                <div class="text-uppercase text-info fw-bold text-xs mb-1">Drip rate</div>
                                 <div class="row g-0 align-items-center">
                                     <div class="col-auto">
-                                        <div class="text-dark fw-bold h5 mb-0 me-3"><span id="reading-dpm">0</span></div>
+                                        <div class="text-dark fw-bold h5 mb-0 me-3">
+                                            <span id="reading-dpm">0</span>
+                                        </div>
                                     </div>
                                     <div class="col"><span>DPM</span></div>
                                 </div>
                             </div>
                         </div>
                     </div>
+
                     <!-- Tube Blockage -->
                     <div class="col-md-6 col-xl-3 mb-4">
                         <div class="card shadow border-left-warning py-2">
                             <div class="card-body">
-                                <div class="text-uppercase text-warning fw-bold text-xs mb-1">Tube Blockage</div>
-                                <div class="text-dark fw-bold h5 mb-0"><span id="reading-blocked">OFF</span></div>
+                                <div class="text-uppercase text-warning fw-bold text-xs mb-1">Tube Blockage</div>
+                                <div class="text-dark fw-bold h5 mb-0">
+                                    <span id="reading-blocked">OFF</span>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -120,21 +143,22 @@
                     <div class="col-lg-7 col-xl-8">
                         <div class="card shadow mb-4">
                             <div class="card-header py-3">
-                                <h6 class="fw-bold m-0">IV SYSTEM CONFIGURATION</h6>
+                                <h6 class="fw-bold m-0">IV SYSTEM CONFIGURATION</h6>
                             </div>
                             <div class="card-body p-0">
                                 <div class="config-row">
                                     <div class="config-info">
                                         <div class="config-title">Flow Rate (mL/hr)</div>
-                                        <div class="config-description">Read‑only</div>
+                                        <div class="config-description">Read-only</div>
                                     </div>
                                     <div class="config-controls">
                                         <div id="flowRate-view" class="config-value me-3">0.0</div>
                                     </div>
                                 </div>
+
                                 <div class="config-row">
                                     <div class="config-info">
-                                        <div class="config-title">Drip Rate (DPM)</div>
+                                        <div class="config-title">Drip Rate (DPM)</div>
                                         <div class="config-description">Enter desired drops per minute.</div>
                                     </div>
                                     <div class="config-controls">
@@ -142,33 +166,47 @@
                                         <div id="dripRate-edit" class="edit-mode">
                                             <input type="number" class="edit-input" id="dripRate-input" min="0"/>
                                             <div class="edit-actions">
-                                                <button class="btn action-btn confirm-btn save-btn" data-field="dripRate"><i class="fas fa-check"></i></button>
-                                                <button class="btn action-btn cancel-btn" data-field="dripRate"><i class="fas fa-times"></i></button>
+                                                <button class="btn action-btn confirm-btn save-btn" data-field="dripRate">
+                                                    <i class="fas fa-check"></i>
+                                                </button>
+                                                <button class="btn action-btn cancel-btn" data-field="dripRate">
+                                                    <i class="fas fa-times"></i>
+                                                </button>
                                             </div>
                                         </div>
                                         <div class="dropdown">
-                                            <a href="#" class="dropdown-toggle ellipsis-menu" data-bs-toggle="dropdown"><i class="la la-ellipsis-v"></i></a>
+                                            <a href="#" class="dropdown-toggle ellipsis-menu" data-bs-toggle="dropdown">
+                                                <i class="la la-ellipsis-v"></i>
+                                            </a>
                                             <div class="dropdown-menu dropdown-menu-end">
-                                                <a class="dropdown-item edit-btn" href="#" data-field="dripRate"><i class="fas fa-edit me-2"></i> Edit</a>
+                                                <a class="dropdown-item edit-btn" href="#" data-field="dripRate">
+                                                    <i class="fas fa-edit me-2"></i> Edit
+                                                </a>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
+
                                 <div class="config-row">
                                     <div class="config-info">
-                                        <div class="config-title">Tube Blockage</div>
+                                        <div class="config-title">Tube Blockage</div>
                                         <div class="config-description">Toggle to block/unblock flow</div>
                                     </div>
                                     <div class="config-controls">
                                         <div id="tubeBlockage-view" class="config-value me-3">OFF</div>
                                         <div class="dropdown">
-                                            <a href="#" class="dropdown-toggle ellipsis-menu" data-bs-toggle="dropdown"><i class="la la-ellipsis-v"></i></a>
+                                            <a href="#" class="dropdown-toggle ellipsis-menu" data-bs-toggle="dropdown">
+                                                <i class="la la-ellipsis-v"></i>
+                                            </a>
                                             <div class="dropdown-menu dropdown-menu-end">
-                                                <a class="dropdown-item toggle-btn" href="#" data-field="tubeBlockage"><i class="fas fa-power-off me-2"></i> Toggle</a>
+                                                <a class="dropdown-item toggle-btn" href="#" data-field="tubeBlockage">
+                                                    <i class="fas fa-power-off me-2"></i> Toggle
+                                                </a>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
+
                             </div>
                         </div>
                     </div>
@@ -194,177 +232,169 @@
 
 <script src="{{ asset('bootstrap/js/bootstrap.min.js') }}"></script>
 <script src="{{ asset('js/bs-init.js') }}"></script>
-<script src="{{ asset('js/theme.js') }}"></script>
+script src="{{ asset('js/theme.js') }}"></script>
+
+<!-- PROTOTYPE BOTTOM SCRIPT -->
+<!-- PROTOTYPE BOTTOM SCRIPT -->
 <script>
     document.addEventListener('DOMContentLoaded', () => {
-        const MAX_VISIBLE = 4;
-        const STORAGE_KEY = 'iv_notifications';
+        // Separate notifications store for prototype (bed-0)
+        const STORAGE_KEY = 'iv_notifications_prototype';
 
         let isEditing = false;
+        let notifications = [];
+
         const boolToOnOff = b => b ? 'ON' : 'OFF';
 
         const elFlowRead  = document.getElementById('reading-flow');
         const elDpmRead   = document.getElementById('reading-dpm');
         const elBlkRead   = document.getElementById('reading-blocked');
+
         const elFlowCfg   = document.getElementById('flowRate-view');
         const elDpmView   = document.getElementById('dripRate-view');
         const elDpmIn     = document.getElementById('dripRate-input');
         const elBlkView   = document.getElementById('tubeBlockage-view');
         const notifUl     = document.getElementById('notifications');
 
-        // load or init
-        let notifications = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-        let prev = {
-            warn:    false,
-            crit:    false,
-            dead:    false,
-            blocked: (elBlkView.textContent==='ON'),
-            expected: parseInt(elDpmView.textContent,10)
-        };
-        let showAll = false;
-
-        function saveStorage(){
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(notifications));
+        // ===== NOTIFICATIONS: read-only from localStorage (scrollable list) =====
+        function loadNotifications() {
+            notifications = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+            renderNotifications();
         }
 
-        function renderNotifications(){
+        function renderNotifications() {
             notifUl.innerHTML = '';
-            const list = showAll || notifications.length <= MAX_VISIBLE
-                ? notifications
-                : notifications.slice(0, MAX_VISIBLE);
 
-            list.forEach(n=>{
+            notifications.forEach(n => {
                 let icon, msg, color;
-                switch(n.type){
+                switch (n.type) {
                     case 'dead':      icon='🚨'; msg='No water detected!';        color='#e74a3b'; break;
-                    case 'crit':      icon='❗'; msg='Critical: very low level!';   color='#f6c23e'; break;
+                    case 'crit':      icon='❗'; msg='Critical: very low level!'; color='#f6c23e'; break;
                     case 'warn':      icon='⚠️'; msg='Warning: low water level!'; color='#36b9cc'; break;
                     case 'blocked':   icon='🔒'; msg='Tube blocked';              color='#856404'; break;
                     case 'unblocked': icon='🔓'; msg='Tube unblocked';            color='#1cc88a'; break;
                     case 'reset':     icon='🔄'; msg='System reset';              color='#4e73df'; break;
+                    case 'expected':  icon='⚙️'; msg=`Expected DPM set to ${n.value}`; color='#4e73df'; break;
+                    default:          icon='ℹ️'; msg='Event';                     color='#4e73df'; break;
                 }
-                const timeStr = new Date(n.time)
-                    .toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+
+                const dt = new Date(n.time);
+                const dateStr = dt.toLocaleDateString([], {
+                    year: 'numeric',
+                    month: 'short',
+                    day: '2-digit'
+                });
+                const timeStr = dt.toLocaleTimeString([], {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+
                 notifUl.insertAdjacentHTML('beforeend', `
 <li class="list-group-item">
-  <div class="row g-0 align-items-center">
-    <div class="col me-2">
-      <h6 class="mb-0" style="font-size:15px;color:${color}">
-        <strong>${icon} ${msg}</strong>
-      </h6>
-      <span class="text-xs">${timeStr}</span>
-    </div>
-    <div class="col-auto">
-      <div class="form-check"><input class="form-check-input" type="checkbox"></div>
-    </div>
+  <div>
+    <h6 class="mb-0" style="font-size:15px;color:${color}">
+      <strong>${icon} ${msg}</strong>
+    </h6>
+    <span class="text-xs">${dateStr} • ${timeStr}</span>
   </div>
 </li>`);
             });
-
-            if (!showAll && notifications.length > MAX_VISIBLE) {
-                notifUl.insertAdjacentHTML('beforeend', `
-<li class="list-group-item text-center">
-  <button id="show-more-btn" class="btn btn-link">Show more</button>
-</li>`);
-                document.getElementById('show-more-btn')
-                    .addEventListener('click', ()=>{ showAll=true; renderNotifications(); });
-            }
-            if (showAll && notifications.length > MAX_VISIBLE) {
-                notifUl.insertAdjacentHTML('beforeend', `
-<li class="list-group-item text-center">
-  <button id="show-less-btn" class="btn btn-link">Show less</button>
-</li>`);
-                document.getElementById('show-less-btn')
-                    .addEventListener('click', ()=>{ showAll=false; renderNotifications(); });
-            }
         }
 
-        async function refreshReadings(){
+        // ===== READINGS – just update cards/config =====
+        async function refreshReadings() {
             try {
-                const res = await fetch(window.ESP32_API.readings);
+                const res = await fetch(window.ESP32_API.readings, { cache: 'no-store' });
                 if (!res.ok) return;
                 const j = await res.json();
 
-                // update cards
-                elFlowRead.textContent = j.flow.toFixed(1);
-                elDpmRead.textContent  = j.dpm;
-                elBlkRead.textContent  = boolToOnOff(j.blocked);
+                elFlowRead.textContent  = j.flow.toFixed(1);
+                elDpmRead.textContent   = j.dpm;
+                elBlkRead.textContent   = boolToOnOff(j.blocked);
 
-                // update config
-                if (!isEditing){
+                if (!isEditing) {
                     elFlowCfg.textContent = j.flow.toFixed(1);
                     elDpmView.textContent = j.expected;
                     elDpmIn.value         = j.expected;
                     elBlkView.textContent = boolToOnOff(j.blocked);
                 }
-
-                // detect transitions
-                if (j.dead    && !prev.dead)      notifications.unshift({type:'dead',     time:Date.now()});
-                if (j.crit    && !prev.crit)      notifications.unshift({type:'crit',     time:Date.now()});
-                if (j.warn    && !prev.warn)      notifications.unshift({type:'warn',     time:Date.now()});
-                if (j.blocked!==prev.blocked)     notifications.unshift({type:j.blocked?'blocked':'unblocked', time:Date.now()});
-                if (j.reset                           ) notifications.unshift({type:'reset',    time:Date.now()});
-
-                prev = { warn:j.warn, crit:j.crit, dead:j.dead, blocked:j.blocked, expected:j.expected };
-
-                saveStorage();
-                renderNotifications();
-            } catch(e){
-                console.error('Sync error:',e);
+            } catch (e) {
+                console.error('Prototype refresh error:', e);
             }
         }
 
-        // init + poll
-        renderNotifications();
+        // ===== INIT + POLLING =====
+        loadNotifications();
         refreshReadings();
-        setInterval(refreshReadings,1500);
+        setInterval(refreshReadings,   1500);
+        setInterval(loadNotifications, 1500);
 
-        // drip‑rate edits
-        document.querySelectorAll('.edit-btn').forEach(btn=>{
-            btn.addEventListener('click',e=>{
-                e.preventDefault(); isEditing=true;
-                const f=btn.dataset.field;
-                document.getElementById(f+'-view').style.display='none';
-                document.getElementById(f+'-edit').style.display='flex';
-                document.getElementById(f+'-input').focus();
+        // ===== DRIP-RATE EDIT (web → ESP32 only) =====
+        document.querySelectorAll('.edit-btn').forEach(btn => {
+            btn.addEventListener('click', e => {
+                e.preventDefault();
+                isEditing = true;
+                const f = btn.dataset.field;
+                document.getElementById(f + '-view').style.display = 'none';
+                document.getElementById(f + '-edit').style.display = 'flex';
+                document.getElementById(f + '-input').focus();
             });
         });
-        document.querySelectorAll('.cancel-btn').forEach(btn=>{
-            btn.addEventListener('click',()=>{
-                isEditing=false;
-                const f=btn.dataset.field;
-                document.getElementById(f+'-edit').style.display='none';
-                document.getElementById(f+'-view').style.display='block';
+
+        document.querySelectorAll('.cancel-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                isEditing = false;
+                const f = btn.dataset.field;
+                document.getElementById(f + '-edit').style.display = 'none';
+                document.getElementById(f + '-view').style.display = 'block';
                 refreshReadings();
             });
         });
-        document.querySelector('.save-btn[data-field="dripRate"]').addEventListener('click',async()=>{
-            isEditing=false;
-            const val=parseInt(elDpmIn.value,10);
-            if(!isNaN(val)){
-                elDpmView.textContent=val;
-                document.getElementById('dripRate-edit').style.display='none';
-                document.getElementById('dripRate-view').style.display='block';
-                try{
-                    await fetch(window.ESP32_API.dripRate,{
-                        method:'POST',
-                        headers:{'Content-Type':'application/json'},
-                        body:JSON.stringify({dpm:val})
+
+        document.querySelector('.save-btn[data-field="dripRate"]').addEventListener('click', async () => {
+            isEditing = false;
+            const val = parseInt(elDpmIn.value, 10);
+            if (!isNaN(val)) {
+                elDpmView.textContent = val;
+                document.getElementById('dripRate-edit').style.display = 'none';
+                document.getElementById('dripRate-view').style.display = 'block';
+                try {
+                    await fetch(window.ESP32_API.dripRate, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ dpm: val })
                     });
-                }catch(e){console.error(e);}
+                } catch (e) {
+                    console.error(e);
+                }
             }
         });
 
-        // toggle blockage
-        document.querySelector('.toggle-btn[data-field="tubeBlockage"]').addEventListener('click',async e=>{
-            e.preventDefault();
-            const newState = (elBlkView.textContent==='OFF');
-            elBlkView.textContent = boolToOnOff(newState);
-            try{
-                await fetch(window.ESP32_API.toggleBlockage,{method:'POST'});
-            }catch(e){console.error(e);}
-        });
+        // ===== TOGGLE BLOCKAGE (web → ESP32 only, marks origin=WEB for bed-0) =====
+        document
+            .querySelector('.toggle-btn[data-field="tubeBlockage"]')
+            .addEventListener('click', async e => {
+                e.preventDefault();
+                try {
+                    const res = await fetch(window.ESP32_API.toggleBlockage, { method: 'POST' });
+                    if (res.ok) {
+                        const j = await res.json();
+                        const onoff = boolToOnOff(!!j.blocked);
+                        elBlkView.textContent = onoff;
+                        elBlkRead.textContent = onoff;
+
+                        // 🔹 Mark that this change came from the WEB (for bed-0 / prototype)
+                        localStorage.setItem('iv_last_toggle_origin_bed-0', 'WEB');
+                    }
+                } catch (err) {
+                    console.error(err);
+                }
+            });
     });
 </script>
+
 </body>
+
+
+
 </html>

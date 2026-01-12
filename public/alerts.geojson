@@ -1,0 +1,39 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type":"Feature",
+      "properties":{
+        "place":"Iligan City",
+        "severity":"severe",
+        "headline":"Heavy Rainfall Advisory",
+        "description":"Localized thunderstorms, risk of flash floods in low-lying areas.",
+        "effective":"2025-10-16T14:00:00+08:00",
+        "expires":"2025-10-16T23:59:00+08:00"
+      },
+      "geometry":{
+        "type":"Polygon",
+        "coordinates":[[
+          [124.20,8.20],[124.29,8.20],[124.29,8.26],[124.20,8.26],[124.20,8.20]
+        ]]
+      }
+    },
+    {
+      "type":"Feature",
+      "properties":{
+        "place":"Davao City",
+        "severity":"extreme",
+        "headline":"Severe Thunderstorm / Flood Watch",
+        "description":"Severe cells likely; rapid ponding in urban streets possible.",
+        "effective":"2025-10-16T13:00:00+08:00",
+        "expires":"2025-10-17T01:00:00+08:00"
+      },
+      "geometry":{
+        "type":"Polygon",
+        "coordinates":[[
+          [125.40,7.14],[125.51,7.14],[125.51,7.24],[125.40,7.24],[125.40,7.14]
+        ]]
+      }
+    }
+  ]
+}

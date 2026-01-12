@@ -45,20 +45,21 @@
     </div>
 </nav>
 
-
 <style>
     /* status colors (background) */
-    .status-normal { background: transparent !important; }
-    .status-warn   { background: rgba(246,194,62,0.35) !important; } /* warning */
-    .status-crit   { background: rgba(231,74,59,0.40) !important; }  /* critical */
-    .status-dead   { background: rgba(139,0,0,0.60) !important; }    /* darker red */
+    .status-normal  { background: transparent !important; }
+    .status-warn    { background: rgba(246,194,62,0.35) !important; } /* warning */
+    .status-crit    { background: rgba(231,74,59,0.40) !important; }  /* critical */
+    .status-dead    { background: rgba(139,0,0,0.60) !important; }    /* darker red */
+
+    /* bed is BLOCKED (e.g., clamp closed) */
+    .status-blocked { background: rgb(12, 0, 0) !important; } /* dark */
 </style>
 
 <script>
     // Map each menu item to its device base URL.
-    // Put the actual IPs (from Serial Monitor) or mDNS names here:
     const BED_ENDPOINTS = {
-        prototype: "http://bed1.local", 
+        prototype: "http://prototype.local",
         bed1:      "http://bed1.local",
         bed2:      "http://bed2.local",
         bed3:      "http://bed3.local",
@@ -66,15 +67,17 @@
         bed5:      "http://bed5.local"
     };
 
-    // Helpers
-    const cls = ["status-normal","status-warn","status-crit","status-dead"];
+    const cls = ["status-normal","status-warn","status-crit","status-dead","status-blocked"];
+
     function setStatusClass(el, state) {
         if (!el) return;
         el.classList.remove(...cls);
-        if (state === "dead")      el.classList.add("status-dead");
-        else if (state === "crit") el.classList.add("status-crit");
-        else if (state === "warn") el.classList.add("status-warn");
-        else                       el.classList.add("status-normal");
+
+        if (state === "blocked")       el.classList.add("status-blocked");
+        else if (state === "dead")     el.classList.add("status-dead");
+        else if (state === "crit")     el.classList.add("status-crit");
+        else if (state === "warn")     el.classList.add("status-warn");
+        else                           el.classList.add("status-normal");
     }
 
     async function pollAndColor() {
@@ -83,22 +86,39 @@
             if (!el || !base) continue;
 
             try {
-                // Each ESP32 serves GET /readings (CORS already enabled in your sketches)
                 const res = await fetch(`${base}/readings`, { cache: 'no-store' });
                 if (!res.ok) throw new Error("bad status");
                 const j = await res.json();
 
-                // Decide color by flags coming from the device
-                // Priority: DEAD > CRITICAL > WARNING > normal
-                let state = "normal";
-                if (j.dead)      state = "dead";
-                else if (j.crit) state = "crit";
-                else if (j.warn) state = "warn";
+                const isBlocked =
+                    j.blocked === true ||
+                    j.blockage === true ||
+                    j.blockageActive === true;
 
-                setStatusClass(el, state);
+                // ===== PROTOTYPE: live, non-latching logic =====
+                if (key === "prototype") {
+                    let state = "normal";
+
+                    // Priority: BLOCKED > DEAD > CRIT > WARN > NORMAL
+                    if (isBlocked)      state = "blocked";
+                    else if (j.dead)    state = "dead";
+                    else if (j.crit)    state = "crit";
+                    else if (j.warn)    state = "warn";
+
+                    setStatusClass(el, state);
+                }
+                // ===== BEDS 1–5: original simple priority (unchanged) =====
+                else {
+                    let state = "normal";
+                    if (isBlocked)      state = "blocked";
+                    else if (j.dead)    state = "dead";
+                    else if (j.crit)    state = "crit";
+                    else if (j.warn)    state = "warn";
+                    setStatusClass(el, state);
+                }
 
             } catch (e) {
-                // If a bed is offline/unreachable, keep it normal (no scary color)
+                // If a bed is offline/unreachable, keep it neutral
                 setStatusClass(el, "normal");
             }
         }

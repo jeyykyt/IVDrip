@@ -1,26 +1,29 @@
 <?php
-//// routes/api.php
-//
-//use Illuminate\Http\Request;
-//use Illuminate\Support\Facades\Http;
-//use Illuminate\Support\Facades\Route;
-//
-//// Relay GET /api/esp32/readings → ESP32 /readings
-//Route::get('esp32/readings', function() {
-//    return Http::get('http://'.config('services.esp32.host').'/readings')->json();
-//});
-//
-//// Relay POST /api/esp32/drip-rate → ESP32 /config/dripRate
-//Route::post('esp32/drip-rate', function(Request $req) {
-//    $res = Http::withBody($req->getContent(), 'application/json')
-//        ->post('http://'.config('services.esp32.host').'/config/dripRate');
-//    return response($res->body(), $res->status())
-//        ->header('Content-Type','application/json');
-//});
-//
-//// Relay POST /api/esp32/toggle-blockage → ESP32 /config/toggleBlockage
-//Route::post('esp32/toggle-blockage', function() {
-//    $res = Http::post('http://'.config('services.esp32.host').'/config/toggleBlockage');
-//    return response($res->body(), $res->status())
-//        ->header('Content-Type','application/json');
-//});
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\IvAlertController;
+
+Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
+    return $request->user();
+});
+
+Route::post('/iv-alert', [IvAlertController::class, 'store']);
+
+
+Route::get('/test-sms', function (Request $request) {
+    $controller = new IvAlertController();
+
+    $payload = [
+        'device_id'    => 'bed-1',
+        'status'       => 'EXPECTED_CHANGED',
+        'dpm'          => 80,
+        'fluid_ml'     => 430,
+        'expected_dpm' => 80,
+        'tube'         => 'UNBLOCKED',
+    ];
+
+    // Call the private methods indirectly by reusing the public store
+    $fakeRequest = Request::create('/api/iv-alert', 'POST', $payload);
+    return app(IvAlertController::class)->store($fakeRequest);
+});

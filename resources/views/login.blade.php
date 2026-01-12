@@ -56,42 +56,42 @@
                                     </div>
 
                                     <!-- Remember Me -->
-                                    <div class="mb-3">
-                                        <div class="form-check">
-                                            <input id="remember_me" type="checkbox" class="form-check-input"
-                                                   name="remember">
-                                            <label for="remember_me" class="form-check-label">
-                                                {{ __('Remember me') }}
-                                            </label>
-                                        </div>
-                                    </div>
+{{--                                    <div class="mb-3">--}}
+{{--                                        <div class="form-check">--}}
+{{--                                            <input id="remember_me" type="checkbox" class="form-check-input"--}}
+{{--                                                   name="remember">--}}
+{{--                                            <label for="remember_me" class="form-check-label">--}}
+{{--                                                {{ __('Remember me') }}--}}
+{{--                                            </label>--}}
+{{--                                        </div>--}}
+{{--                                    </div>--}}
 
                                     <!-- Submit -->
                                     <button class="btn btn-primary d-block btn-user w-100" type="submit"
-                                            style="background: var(--bs-primary-text-emphasis);">
+                                            style="background: var(--bs-primary-text-emphasis); margin:50px 0 130px;">
                                         {{ __('Log in') }}
                                     </button>
 
-                                    <hr>
-                                    <a class="btn btn-primary d-block btn-google btn-user w-100 mb-2" href="#">
-                                        <i class="fab fa-google"></i>&nbsp; Login with Google
-                                    </a>
-                                    <hr>
+{{--                                    <hr>--}}
+{{--                                    <a class="btn btn-primary d-block btn-google btn-user w-100 mb-2" href="#">--}}
+{{--                                        <i class="fab fa-google"></i>&nbsp; Login with Google--}}
+{{--                                    </a>--}}
+{{--                                    <hr>--}}
                                 </form>
 
                                 <!-- Links -->
-                                <div class="text-center">
-                                    @if (Route::has('password.request'))
-                                        <a class="small" href="{{ route('password.request') }}">
-                                            {{ __('Forgot your password?') }}
-                                        </a>
-                                    @endif
-                                </div>
-                                <div class="text-center">
-                                    <a class="small" href="{{ route('register') }}">
-                                        {{ __('Create an Account!') }}
-                                    </a>
-                                </div>
+{{--                                <div class="text-center">--}}
+{{--                                    @if (Route::has('password.request'))--}}
+{{--                                        <a class="small" href="{{ route('password.request') }}">--}}
+{{--                                            {{ __('Forgot your password?') }}--}}
+{{--                                        </a>--}}
+{{--                                    @endif--}}
+{{--                                </div>--}}
+{{--                                <div class="text-center">--}}
+{{--                                    <a class="small" href="{{ route('register') }}">--}}
+{{--                                        {{ __('Create an Account!') }}--}}
+{{--                                    </a>--}}
+{{--                                </div>--}}
 
                             </div>
                         </div>
